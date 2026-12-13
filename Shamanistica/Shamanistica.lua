@@ -26,9 +26,17 @@ local SPELLS = {
   maelstromBuff = 53817,
 }
 
+local GOLD = NORMAL_FONT_COLOR or { r = 1, g = 0.82, b = 0 }
+local WHITE = HIGHLIGHT_FONT_COLOR or { r = 1, g = 1, b = 1 }
+local GRAY = GRAY_FONT_COLOR or { r = 0.5, g = 0.5, b = 0.5 }
+
+local function SetFontColor(fs, c)
+  fs:SetTextColor(c.r, c.g, c.b)
+end
+
 local frame = CreateFrame("Frame", "ShamanisticaFrame", UIParent)
 frame:SetFrameStrata("MEDIUM")
-frame:SetSize(240, 72)
+frame:SetSize(250, 72)
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:SetClampedToScreen(true)
@@ -36,44 +44,61 @@ frame:RegisterForDrag("LeftButton")
 frame:Hide()
 
 frame:SetBackdrop({
-  bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-  edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+  bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
   tile = true,
   tileSize = 16,
   edgeSize = 16,
+  insets = { left = 5, right = 5, top = 5, bottom = 5 },
+})
+frame:SetBackdropColor(0, 0, 0, 0.85)
+frame:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
+
+local slot = CreateFrame("Frame", "ShamanisticaIconSlot", frame)
+slot:SetSize(40, 40)
+slot:SetPoint("LEFT", frame, "LEFT", 10, 0)
+slot:SetBackdrop({
+  bgFile = "Interface\\Buttons\\UI-EmptySlot",
+  edgeFile = "Interface\\Buttons\\UI-ActionButton-Border",
+  tile = false,
+  edgeSize = 32,
   insets = { left = 4, right = 4, top = 4, bottom = 4 },
 })
-frame:SetBackdropColor(0, 0, 0, 0.65)
 
-local icon = frame:CreateTexture(nil, "ARTWORK")
-icon:SetSize(44, 44)
-icon:SetPoint("LEFT", frame, "LEFT", 8, 0)
+local icon = slot:CreateTexture(nil, "ARTWORK")
+icon:SetSize(32, 32)
+icon:SetPoint("CENTER")
 icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
 frame.icon = icon
 
+local cd = CreateFrame("Cooldown", nil, slot, "CooldownFrameTemplate")
+cd:SetAllPoints(icon)
+frame.cd = cd
+
 local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 8, -2)
+title:SetPoint("TOPLEFT", slot, "TOPRIGHT", 8, -4)
 title:SetText(ADDON)
-title:SetTextColor(0.6, 0.85, 1)
+SetFontColor(title, GOLD)
 
 local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
-text:SetWidth(180)
+text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -1)
+text:SetWidth(192)
 text:SetJustifyH("LEFT")
+SetFontColor(text, WHITE)
 frame.text = text
 
 local sub = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-sub:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -2)
-sub:SetWidth(180)
+sub:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -1)
+sub:SetWidth(192)
 sub:SetJustifyH("LEFT")
-sub:SetTextColor(1, 0.82, 0.4)
+SetFontColor(sub, GOLD)
 frame.sub = sub
 
 local cds = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-cds:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -2)
-cds:SetWidth(180)
+cds:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -1)
+cds:SetWidth(192)
 cds:SetJustifyH("LEFT")
-cds:SetTextColor(0.7, 0.7, 0.7)
+SetFontColor(cds, GRAY)
 frame.cds = cds
 
 local function SpellName(id)
@@ -257,10 +282,17 @@ local function Update()
     icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
     text:SetText(name or "?")
     sub:SetText(reason or "")
+    local start, duration, enable = GetSpellCooldown(rec)
+    if enable == 1 and duration and duration > 1.5 and start and start > 0 then
+      cd:SetCooldown(start, duration)
+    else
+      cd:Hide()
+    end
   else
     icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     text:SetText("Bereit")
     sub:SetText("")
+    cd:Hide()
   end
   cds:SetText(BuildCooldownLine())
 end
@@ -285,7 +317,6 @@ frame:SetScript("OnEvent", function(self, event, arg1)
       end
     end
     ApplyPosition()
-    frame.locked = ShamanisticaDB.locked
     frame:RegisterForDrag(ShamanisticaDB.locked and nil or "LeftButton")
     Update()
     return

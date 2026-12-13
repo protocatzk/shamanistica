@@ -14,6 +14,7 @@ Ein bewegliches Fenster zeigt den naechsten empfohlenen Zauber mit Icon und Grun
 - **Erdschock** als Fueller
 - Außerhalb des Kampfes: fehlende **Waffenbuffs** (Windzorn / Flammenzunge) und **Blitzschlag-Schild**
 - Darunter eine Zeile mit den Rest-Abklingzeiten von Geisterwoelfen, Elementarer Meisterschaft und Schamanistischer Wut
+- Stock-Look des 3.3.5-Interface: Tooltip-Rahmen, Aktionsbutton-Slot mit Cooldown-Sweep, Gold-/Grau-Textfarben, Hover-Highlight beim Verschieben
 
 ## Installation
 
