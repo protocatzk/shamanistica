@@ -1,25 +1,21 @@
 # Shamanistica
 
-WoW-Addon fuer **WoW Forever** (3.3.5a Client, `Interface: 30300`) – Prioritaets-Helfer fuer **Verstaerker-Schamanen** (Enhancement).
+WoW-Addon fuer **WoW: Forever** (Client 1.60.1, `## Interface: 16001`, Vanilla-Content) – Prioritaets-Helfer fuer **Verstaerker-Schamanen** (Enhancement, Vanilla).
 
 ## Funktion
 
-Ein bewegliches Fenster zeigt den naechsten empfohlenen Zauber mit Icon und Grund an:
+Ein bewegliches Fenster im Stock-Look zeigt den naechsten empfohlenen Zauber mit Icon und Grund an:
 
-- **Feuertotem (Searing Totem)** oben halten bzw. rechtzeitig erneuern
-- **Stormstrike** sobald die Abklingzeit bereit ist
-- **Flammenschock** aufziehen / erneuern, sobald weniger als 6s verbleiben
-- **Lava Lash**, wenn Flammenschock auf dem Ziel aktiv ist
-- **Blitzschlag** bei vollen **Maelstrom-Stapeln (5)**
-- **Erdschock** als Fueller
+- **Searing Totem** oben halten bzw. rechtzeitig erneuern (Restzeit steht unten im Fenster)
+- **Flammenschock** aufziehen / erneuern, sobald weniger als 4,5s verbleiben
+- **Erdschock**, sobald die Abklingzeit bereit ist
 - Außerhalb des Kampfes: fehlende **Waffenbuffs** (Windzorn / Flammenzunge) und **Blitzschlag-Schild**
-- Darunter eine Zeile mit den Rest-Abklingzeiten von Geisterwoelfen, Elementarer Meisterschaft und Schamanistischer Wut
-- Stock-Look des 3.3.5-Interface: Tooltip-Rahmen, Aktionsbutton-Slot mit Cooldown-Sweep, Gold-/Grau-Textfarben, Hover-Highlight beim Verschieben
+- Unten graue Statuszeile mit der verbleibenden Feuertotem-Zeit
 
 ## Installation
 
-1. Den Ordner `Shamanistica` nach `World of Warcraft\Interface\AddOns\` kopieren.
-2. Im Spiel `/reload` ausfuehren.
+1. Den Ordner `Shamanistica` nach `World of Warcraft\_forever_\Interface\AddOns\` kopieren (der `.toc` muss direkt im AddOn-Ordner liegen).
+2. Spiel komplett neu starten (nicht nur `/reload`).
 
 ## Bedienung
 
@@ -31,4 +27,8 @@ Ein bewegliches Fenster zeigt den naechsten empfohlenen Zauber mit Icon und Grun
 | `/sham scale 0.5-2.5` | Groesse aendern |
 | `/sham hide` / `/sham show` | Fenster aus-/einblenden |
 
-Das Fenster wird nur angezeigt, wenn der Charakter Schamane mit Verstaerker-Talenten ist.
+Das Fenster wird nur angezeigt, wenn der Charakter Schamane mit Verstaerker-Skillung ist.
+
+## UI
+
+Stock-Look des Clients: Tooltip-Rahmen (`UI-Tooltip-Border`), Aktionsbutton-Slot mit Cooldown-Sweep auf dem empfohlenen Zauber, native Fontfarben (Gold/Weiss/Grau), Hover-Highlight beim Verschieben.
