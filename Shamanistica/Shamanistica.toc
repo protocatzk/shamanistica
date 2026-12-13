@@ -2,7 +2,7 @@
 ## Title: Shamanistica
 ## Notes: Prioritaets-Helfer fuer Verstaerker-Schamanen (WoW Forever, 3.3.5a)
 ## Author: protocatzk
-## Version: 1.0.0
+## Version: 0.0.1
 ## SavedVariables: ShamanisticaDB
 
 Shamanistica.lua
