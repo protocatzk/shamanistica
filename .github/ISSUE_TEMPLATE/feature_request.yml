@@ -1,0 +1,23 @@
+name: Feature request
+description: Verbesserungsvorschlag oder neue Funktion
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Beschreibe den Anwendungsfall, nicht gleich die Loesung.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Vorschlag
+      description: Wie sollte sich das Addon stattdessen verhalten?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
+      description: Andere Loesungen oder Workarounds, die du geprüft hast.
