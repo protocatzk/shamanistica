@@ -1,0 +1,42 @@
+name: Bug report
+description: Etwas funktioniert im Addon nicht wie beschrieben
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe das unerwartete Verhalten.
+      placeholder: Statt Lava Lash wird Erdschock empfohlen, obwohl Flammenschock aktiv ist.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Was hätte passieren sollen?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduktion
+      description: Schritte zum Nachstellen.
+      placeholder: |
+        1. Verstaerker-Schamane, Ziel mit Flammenschock
+        2. Lava Lash bereit
+        3. Fenster zeigt ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Addon-Version
+      description: Steht im Fenster-Titel bzw. in Shamanistica.toc (## Version).
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Fehlermeldungen / Screenshots
+      description: WoW-Fehlermeldung (/console errorOnScreen 1) oder Screenshot des Fensters.

@@ -18,8 +18,11 @@ Ein bewegliches Fenster zeigt den naechsten empfohlenen Zauber mit Icon und Grun
 
 ## Installation
 
-1. Den Ordner `Shamanistica` nach `World of Warcraft\Interface\AddOns\` kopieren.
-2. Im Spiel `/reload` ausfuehren.
+**Variante A – Release-ZIP:** Die neueste `Shamanistica-vX.Y.Z.zip` von der [Releases-Seite](../../releases) herunterladen und den enthaltenen Ordner `Shamanistica` nach `World of Warcraft\Interface\AddOns\` entpacken.
+
+**Variante B – Manuell:** Den Ordner `Shamanistica` nach `World of Warcraft\Interface\AddOns\` kopieren.
+
+Danach im Spiel `/reload` ausfuehren.
 
 ## Bedienung
 
@@ -32,3 +35,7 @@ Ein bewegliches Fenster zeigt den naechsten empfohlenen Zauber mit Icon und Grun
 | `/sham hide` / `/sham show` | Fenster aus-/einblenden |
 
 Das Fenster wird nur angezeigt, wenn der Charakter Schamane mit Verstaerker-Talenten ist.
+
+## Entwicklung
+
+Konventionen fuer Issues, Commits, Versionierung und Releases: [CONTRIBUTING.md](CONTRIBUTING.md). Releases entstehen automatisch per Tag `vX.Y.Z` – siehe [Release-Workflow](.github/workflows/release.yml).
