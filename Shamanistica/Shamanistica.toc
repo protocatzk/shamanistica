@@ -1,8 +1,8 @@
-## Interface: 30300
+## Interface: 30300, 16001
 ## Title: Shamanistica
 ## Notes: Prioritaets-Helfer fuer Verstaerker-Schamanen (WoW Forever, 3.3.5a)
 ## Author: protocatzk
-## Version: 0.0.1
+## Version: 0.0.2
 ## SavedVariables: ShamanisticaDB
 
 Shamanistica.lua
