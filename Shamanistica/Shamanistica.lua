@@ -6,24 +6,19 @@ local DEFAULTS = {
   y = 140,
   scale = 1,
   locked = false,
+  hidden = false,
 }
 
 local SPELLS = {
-  stormstrike = 17364,
-  lavaLash = 60103,
   earthShock = 8042,
   flameShock = 8050,
+  frostShock = 8056,
   searingTotem = 3599,
   magmaTotem = 8190,
   lightningBolt = 403,
-  chainLightning = 421,
   lightningShield = 324,
   windfury = 8232,
   flametongue = 8024,
-  feralSpirit = 51533,
-  shamanisticRage = 30823,
-  elementalMastery = 16166,
-  maelstromBuff = 53817,
 }
 
 local GOLD = NORMAL_FONT_COLOR or { r = 1, g = 0.82, b = 0 }
@@ -36,7 +31,7 @@ end
 
 local frame = CreateFrame("Frame", "ShamanisticaFrame", UIParent)
 frame:SetFrameStrata("MEDIUM")
-frame:SetSize(250, 72)
+frame:SetSize(250, 60)
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:SetClampedToScreen(true)
@@ -94,28 +89,47 @@ sub:SetJustifyH("LEFT")
 SetFontColor(sub, GOLD)
 frame.sub = sub
 
-local cds = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-cds:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -1)
-cds:SetWidth(192)
-cds:SetJustifyH("LEFT")
-SetFontColor(cds, GRAY)
-frame.cds = cds
+local info = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+info:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -1)
+info:SetWidth(192)
+info:SetJustifyH("LEFT")
+SetFontColor(info, GRAY)
+frame.info = info
 
-local function SpellName(id)
-  local name = GetSpellInfo(id)
-  return name
+local function SpellInfo(id)
+  if C_Spell and C_Spell.GetSpellInfo then
+    local data = C_Spell.GetSpellInfo(id)
+    if data then
+      return data.name, data.iconID
+    end
+    return nil
+  end
+  local name, _, tex = GetSpellInfo(id)
+  return name, tex
 end
 
 local function KnowsSpell(id)
   if IsPlayerSpell then
-    return IsPlayerSpell(id) == 1 or IsPlayerSpell(id) == true
+    local ok, res = pcall(IsPlayerSpell, id)
+    if ok then
+      return res == 1 or res == true
+    end
   end
-  return GetSpellInfo(id) ~= nil
+  return SpellInfo(id) ~= nil
 end
 
 local function CooldownLeft(id)
-  local start, duration, enable = GetSpellCooldown(id)
-  if not enable or enable == 0 or not start or start == 0 or not duration or duration == 0 then
+  local start, duration
+  if C_Spell and C_Spell.GetSpellCooldown then
+    local data = C_Spell.GetSpellCooldown(id)
+    if data then
+      start, duration = data.startTime, data.duration
+    end
+  else
+    local s, d = GetSpellCooldown(id)
+    start, duration = s, d
+  end
+  if not start or not duration or start == 0 or duration == 0 then
     return 0
   end
   local left = start + duration - GetTime()
@@ -129,19 +143,32 @@ local function SpellReady(id)
   if CooldownLeft(id) > 0 then
     return false
   end
+  if C_Spell and C_Spell.IsSpellUsable then
+    local ok, usable = pcall(C_Spell.IsSpellUsable, id)
+    if ok then
+      return usable == true
+    end
+  end
   local usable = IsUsableSpell(id)
   return usable == 1 or usable == true
 end
 
 local function AuraInfo(unit, id, filter)
-  local targetName = SpellName(id)
+  local targetName = SpellInfo(id)
   if not targetName then
     return nil
   end
   for i = 1, 40 do
-    local name, _, _, count, _, _, expires, caster = UnitAura(unit, i, filter)
-    if not name then
+    local data = { UnitAura(unit, i, filter) }
+    if data[1] == nil then
       return nil
+    end
+    local name, count, expires, caster
+    if type(data[1]) == "table" then
+      local a = data[1]
+      name, count, expires, caster = a.name, a.applications, a.expirationTime, a.sourceUnit
+    else
+      name, count, expires, caster = data[1], data[4], data[7], data[8]
     end
     if name == targetName then
       local left = 0
@@ -158,12 +185,16 @@ local function AuraInfo(unit, id, filter)
 end
 
 local function FireTotemLeft()
-  local have, _, start, duration = GetTotemInfo(1)
-  if have and start and duration and duration > 0 then
-    local left = start + duration - GetTime()
-    if left > 0 then
-      return left
-    end
+  if not GetTotemInfo then
+    return 0
+  end
+  local ok, have, _, start, duration = pcall(GetTotemInfo, 1)
+  if not ok or not have or not start or not duration or duration <= 0 then
+    return 0
+  end
+  local left = start + duration - GetTime()
+  if left > 0 then
+    return left
   end
   return 0
 end
@@ -175,15 +206,15 @@ end
 local function BuffRecommendation()
   local mh, _, _, oh = GetWeaponEnchantInfo()
   if KnowsSpell(SPELLS.windfury) and not mh and SpellReady(SPELLS.windfury) then
-    return SPELLS.windfury, "Waffenbuff auf der Haupthand fehlt"
+    return SPELLS.windfury, "Windzorn auf der Haupthand fehlt"
   end
   if KnowsSpell(SPELLS.flametongue) and not oh and SpellReady(SPELLS.flametongue) then
-    return SPELLS.flametongue, "Waffenbuff auf der Schildhand fehlt"
+    return SPELLS.flametongue, "Flammenzunge auf der Schildhand fehlt"
   end
   if KnowsSpell(SPELLS.lightningShield) then
     local left = AuraInfo("player", SPELLS.lightningShield, "HELPFUL")
     if (not left or left <= 0) and SpellReady(SPELLS.lightningShield) then
-      return SPELLS.lightningShield, "Schild-Zauber fehlt"
+      return SPELLS.lightningShield, "Blitzschlag-Schild fehlt"
     end
   end
   return nil
@@ -192,41 +223,28 @@ end
 local function CombatRecommendation()
   local searingKnown = KnowsSpell(SPELLS.searingTotem)
   if searingKnown and FireTotemLeft() <= 3 then
-    return SPELLS.searingTotem, "Feuertotem erneuern"
-  end
-
-  if KnowsSpell(SPELLS.stormstrike) and SpellReady(SPELLS.stormstrike) then
-    return SPELLS.stormstrike, "Abklingzeit bereit"
+    return SPELLS.searingTotem, "Searing Totem erneuern"
   end
 
   local fsLeft, _, fsCaster = AuraInfo("target", SPELLS.flameShock, "HARMFUL")
-  local fsOurs = fsCaster == "player" and fsLeft ~= nil and fsLeft > 0
+  local fsOurs = (fsCaster == "player" or fsCaster == nil) and fsLeft ~= nil and fsLeft > 0
 
-  if KnowsSpell(SPELLS.flameShock) and SpellReady(SPELLS.flameShock) and (not fsOurs or fsLeft < 6) then
+  if KnowsSpell(SPELLS.flameShock) and SpellReady(SPELLS.flameShock) and (not fsOurs or fsLeft < 4.5) then
     if not fsOurs then
       return SPELLS.flameShock, "Flammenschock aufziehen"
     end
     return SPELLS.flameShock, "Flammenschock erneuern (" .. FormatSeconds(fsLeft) .. ")"
   end
 
-  if fsOurs and KnowsSpell(SPELLS.lavaLash) and SpellReady(SPELLS.lavaLash) then
-    return SPELLS.lavaLash, "Flammenschock aktiv"
-  end
-
-  local _, mwStacks = AuraInfo("player", SPELLS.maelstromBuff, "HELPFUL")
-  if mwStacks and mwStacks >= 5 and KnowsSpell(SPELLS.lightningBolt) and SpellReady(SPELLS.lightningBolt) then
-    return SPELLS.lightningBolt, "Maelstrom voll (" .. mwStacks .. " Stapel)"
-  end
-
   if KnowsSpell(SPELLS.earthShock) and SpellReady(SPELLS.earthShock) then
-    return SPELLS.earthShock, "Erdschock als Fueller"
+    return SPELLS.earthShock, "Erdschock auf Cooldown"
   end
 
   if searingKnown and FireTotemLeft() <= 6 then
-    return SPELLS.searingTotem, "Feuertotem erneuern"
+    return SPELLS.searingTotem, "Searing Totem erneuern"
   end
 
-  return SPELLS.stormstrike, "Auf Stormstrike warten"
+  return nil
 end
 
 local function GetRecommendation()
@@ -243,24 +261,14 @@ local function GetRecommendation()
   return nil
 end
 
-local function BuildCooldownLine()
-  local parts = {}
-  local function Add(id, label)
-    if KnowsSpell(id) then
-      local left = CooldownLeft(id)
-      if left > 0 then
-        table.insert(parts, label .. " " .. FormatSeconds(left))
-      end
+local function IsEnhancement()
+  if GetTalentTabInfo then
+    local ok, _, _, spent = pcall(GetTalentTabInfo, 2)
+    if ok and type(spent) == "number" then
+      return spent >= 20
     end
   end
-  Add(SPELLS.feralSpirit, "Geisterwoelfe:")
-  Add(SPELLS.elementalMastery, "Elem-Meisterschaft:")
-  Add(SPELLS.shamanisticRage, "Schamanistische Wut:")
-  return table.concat(parts, "  ")
-end
-
-local function IsEnhancement()
-  return KnowsSpell(SPELLS.stormstrike) or KnowsSpell(SPELLS.lavaLash)
+  return true
 end
 
 local function ApplyPosition()
@@ -269,21 +277,44 @@ local function ApplyPosition()
   frame:SetScale(ShamanisticaDB.scale)
 end
 
+local function SetLocked(locked)
+  ShamanisticaDB.locked = locked
+  if locked then
+    frame:RegisterForDrag(nil)
+    frame:EnableMouse(false)
+  else
+    frame:RegisterForDrag("LeftButton")
+    frame:EnableMouse(true)
+  end
+end
+
 local function Update()
   local _, class = UnitClass("player")
   if class ~= "SHAMAN" or not IsEnhancement() then
     frame:Hide()
     return
   end
+  if ShamanisticaDB.hidden then
+    frame:Hide()
+    return
+  end
   frame:Show()
   local rec, reason = GetRecommendation()
   if rec then
-    local name, _, tex = GetSpellInfo(rec)
+    local name, tex = SpellInfo(rec)
     icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
     text:SetText(name or "?")
     sub:SetText(reason or "")
-    local start, duration, enable = GetSpellCooldown(rec)
-    if enable == 1 and duration and duration > 1.5 and start and start > 0 then
+    local start, duration
+    if C_Spell and C_Spell.GetSpellCooldown then
+      local data = C_Spell.GetSpellCooldown(rec)
+      if data then
+        start, duration = data.startTime, data.duration
+      end
+    else
+      start, duration = GetSpellCooldown(rec)
+    end
+    if start and duration and start > 0 and duration > 1.5 then
       cd:SetCooldown(start, duration)
     else
       cd:Hide()
@@ -294,7 +325,12 @@ local function Update()
     sub:SetText("")
     cd:Hide()
   end
-  cds:SetText(BuildCooldownLine())
+  local totemLeft = FireTotemLeft()
+  if totemLeft > 0 then
+    info:SetText("Feuertotem: " .. FormatSeconds(totemLeft))
+  else
+    info:SetText("")
+  end
 end
 
 local elapsed = 0
@@ -317,7 +353,7 @@ frame:SetScript("OnEvent", function(self, event, arg1)
       end
     end
     ApplyPosition()
-    frame:RegisterForDrag(ShamanisticaDB.locked and nil or "LeftButton")
+    SetLocked(ShamanisticaDB.locked)
     Update()
     return
   end
@@ -348,7 +384,6 @@ frame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 frame:RegisterEvent("PLAYER_TARGET_CHANGED")
 frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 frame:RegisterEvent("PLAYER_REGEN_ENABLED")
-frame:RegisterEvent("UNIT_DISPLAYPOWER")
 
 local function Print(msg)
   DEFAULT_CHAT_FRAME:AddMessage("|cff66aaff[Shamanistica]|r " .. msg)
@@ -358,12 +393,10 @@ local function SlashHandler(msg)
   local cmd, arg = string.match(msg or "", "^(%S*)%s*(.-)$")
   cmd = string.lower(cmd)
   if cmd == "lock" then
-    ShamanisticaDB.locked = true
-    frame:RegisterForDrag(nil)
+    SetLocked(true)
     Print("Fixiert. /sham unlock zum Verschieben.")
   elseif cmd == "unlock" then
-    ShamanisticaDB.locked = false
-    frame:RegisterForDrag("LeftButton")
+    SetLocked(false)
     Print("Verschiebbar. /sham lock zum Fixieren.")
   elseif cmd == "reset" then
     ShamanisticaDB.point = DEFAULTS.point
@@ -381,19 +414,19 @@ local function SlashHandler(msg)
       Print("Usage: /sham scale 0.5-2.5")
     end
   elseif cmd == "hide" then
+    ShamanisticaDB.hidden = true
     frame:Hide()
     Print("Versteckt. /sham show zum Anzeigen.")
   elseif cmd == "show" then
+    ShamanisticaDB.hidden = false
     Update()
     Print("Angezeigt.")
   else
     if ShamanisticaDB.locked then
-      ShamanisticaDB.locked = false
-      frame:RegisterForDrag("LeftButton")
+      SetLocked(false)
       Print("Verschiebbar. /sham lock zum Fixieren.")
     else
-      ShamanisticaDB.locked = true
-      frame:RegisterForDrag(nil)
+      SetLocked(true)
       Print("Fixiert. /sham unlock zum Verschieben.")
     end
   end
